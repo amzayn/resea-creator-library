@@ -1,5 +1,42 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Creator library · Resea.AI</title><link rel="stylesheet" href="style.css"><script src="catalog.js" defer></script><script src="app.js" defer></script></head>
-<body><header><a class="logo" href="https://resea.ai"><span>✳</span> Resea.AI</a><span class="brand-label">Creator library</span></header>
-<main><nav aria-label="Library sections"><button data-tab="creators" aria-current="page">Creator directory</button><button data-tab="posts">Posts &amp; hooks</button></nav>
-<section class="content"><h1 id="title">Creator directory</h1><div class="stats" id="stats"></div><section class="panel" aria-label="Library results"><div class="toolbar"><div><h2 id="subtitle">All creators</h2><span id="result" role="status"></span></div><div class="tools"><input id="search" type="search" placeholder="Search creators" aria-label="Search creators"><select id="creator" hidden aria-label="Filter by creator"></select><select id="platform" aria-label="Filter by platform"><option value="">All platforms</option><option>Instagram</option><option>TikTok</option><option>YouTube</option></select></div></div>
-<div id="list"></div><div class="pager"><button id="prev">Previous</button><span id="position"></span><button id="next">Next</button></div></section><p id="note"></p></section></main><script></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Creator library · Resea.AI</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="catalog.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header><a class="logo" href="https://resea.ai"><span aria-hidden="true">✳</span> Resea.AI</a><span class="brand-label">Creator library</span></header>
+  <main>
+    <nav aria-label="Library sections">
+      <button data-tab="creators" aria-current="page">Creator directory</button>
+      <button data-tab="posts">Posts &amp; hooks</button>
+    </nav>
+    <section class="content">
+      <h1 id="title">Creator directory</h1>
+      <div class="stats" id="stats"></div>
+      <section class="panel" aria-label="Library results">
+        <div class="toolbar">
+          <div class="toolbar-heading">
+            <div><h2 id="subtitle">All creators</h2><span id="result" role="status"></span></div>
+            <button id="clear" hidden>Reset filters</button>
+          </div>
+          <div class="tools">
+            <label class="search-label">Search<input id="search" type="search" placeholder="Creator or handle" autocomplete="off"></label>
+            <label id="creator-field" hidden>Creator<select id="creator"></select></label>
+            <label>Platform<select id="platform"><option value="">All platforms</option><option>Instagram</option><option>TikTok</option><option>YouTube</option></select></label>
+            <label>Sort by<select id="sort"></select></label>
+            <label id="hooks-field" class="check-label" hidden><input id="has-hook" type="checkbox">With a caption hook</label>
+          </div>
+        </div>
+        <div id="list"></div>
+        <div class="pager"><button id="prev">Previous</button><span id="position" aria-live="polite"></span><button id="next">Next</button></div>
+      </section>
+      <p id="note"></p>
+    </section>
+  </main>
+</body>
+</html>
