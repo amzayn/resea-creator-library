@@ -6,6 +6,7 @@
   <title>Creator library · Resea.AI</title>
   <link rel="stylesheet" href="style.css">
   <script src="catalog.js" defer></script>
+  <script src="top-posts.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -14,6 +15,7 @@
     <nav aria-label="Library sections">
       <button data-tab="creators" aria-current="page">Creator directory</button>
       <button data-tab="posts">Posts &amp; hooks</button>
+      <button data-tab="top">Top 20 posts</button>
     </nav>
     <section class="content">
       <h1 id="title">Creator directory</h1>
@@ -25,10 +27,10 @@
             <button id="clear" hidden>Reset filters</button>
           </div>
           <div class="tools">
-            <label class="search-label">Search<input id="search" type="search" placeholder="Creator or handle" autocomplete="off"></label>
+            <label class="search-label" id="search-field">Search<input id="search" type="search" placeholder="Creator or handle" autocomplete="off"></label>
             <label id="creator-field" hidden>Creator<select id="creator"></select></label>
             <label>Platform<select id="platform"><option value="">All platforms</option><option>Instagram</option><option>TikTok</option><option>YouTube</option></select></label>
-            <label>Sort by<select id="sort"></select></label>
+            <label id="sort-field">Sort by<select id="sort"></select></label>
             <label id="hooks-field" class="check-label" hidden><input id="has-hook" type="checkbox">With a caption hook</label>
           </div>
         </div>

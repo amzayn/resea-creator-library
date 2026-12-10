@@ -96,7 +96,21 @@ function showLibrary(library) {
   const sortOptions = {
     creators: [['name', 'Name A–Z'], ['count', 'Most linked posts']],
     posts: [['creator', 'Creator A–Z'], ['platform', 'Platform A–Z'], ['hook', 'Caption hook A–Z']],
+    top: [],
   };
+  // Top 20 lists come from top-posts.js. Every link is re-checked here, and the tab is hidden if the file is missing.
+  const topData = typeof topPosts === 'undefined' || !topPosts ? null : topPosts;
+  const topLists = {};
+  for (const key of ['all', 'Instagram', 'TikTok', 'YouTube']) {
+    topLists[key] = (topData && Array.isArray(topData[key]) ? topData[key] : []).map(p => {
+      const url = p && publicLink(p.url, p.platform);
+      if (!url || !Number.isFinite(p.views) || p.views < 0) return null;
+      return {platform: p.platform, url, creator: String(p.creator || '').slice(0, 160), hook: typeof p.hook === 'string' ? p.hook.trim().slice(0, 300) : '', views: p.views};
+    }).filter(Boolean).slice(0, 20);
+  }
+  const hasTop = topLists.all.length > 0;
+  const topAsOf = topData && typeof topData.asOf === 'string' ? topData.asOf.slice(0, 60) : '';
+  document.querySelector('[data-tab=top]').hidden = !hasTop;
   const collator = new Intl.Collator('en', {numeric: true, sensitivity: 'base'});
   let tab;
   let page;
@@ -129,8 +143,11 @@ function showLibrary(library) {
     if (select.selectedIndex < 0) select.selectedIndex = 0;
   }
   function readView(params) {
-    tab = params.get('tab') === 'posts' ? 'posts' : 'creators';
+    const requestedTab = params.get('tab');
+    tab = requestedTab === 'posts' || (requestedTab === 'top' && hasTop) ? requestedTab : 'creators';
     const posts = tab === 'posts';
+    $('search-field').hidden = tab === 'top';
+    $('sort-field').hidden = tab === 'top';
     const requestedPage = Number(params.get('page'));
     page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage - 1 : 0;
     $('search').value = params.get('q') || '';
@@ -145,7 +162,7 @@ function showLibrary(library) {
   }
   function saveView(push = false) {
     const params = new URLSearchParams();
-    if (tab === 'posts') params.set('tab', tab);
+    if (tab !== 'creators') params.set('tab', tab);
     if ($('search').value.trim()) params.set('q', $('search').value.trim());
     if ($('platform').value) params.set('platform', $('platform').value);
     if ($('creator').value) params.set('creator', $('creator').value);
@@ -188,7 +205,39 @@ function showLibrary(library) {
     row.append(el('div', p.hook || 'No caption hook available', 'hook'), el('div', p.creator), link('Open on ' + p.platform, p.url));
     return row;
   }
+  function markTab() {
+    for (const b of document.querySelectorAll('[data-tab]')) {
+      if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    }
+  }
+  function renderTop() {
+    const platform = $('platform').value;
+    const items = topLists[platform || 'all'] || [];
+    markTab();
+    $('clear').hidden = !platform;
+    $('title').textContent = 'Top 20 posts';
+    $('subtitle').textContent = platform ? 'Most viewed on ' + platform : 'Most viewed across all platforms';
+    $('note').textContent = 'Ranked by public view count at collection' + (topAsOf ? ' (' + topAsOf + ')' : '') + '. Platforms abbreviate large counts, so the biggest figures are approximate. Open a post to see its original media.';
+    $('result').textContent = number(items.length) + (items.length === 1 ? ' post' : ' posts');
+    const list = $('list');
+    list.replaceChildren();
+    list.classList.remove('posts');
+    list.classList.add('ranked');
+    const head = el('div', undefined, 'head');
+    ['#', 'Caption hook', 'Creator', 'Views', 'Original post'].forEach(t => head.append(el('span', t)));
+    list.append(head);
+    items.forEach((p, i) => {
+      const row = el('div', undefined, 'row');
+      row.append(el('span', String(i + 1).padStart(2, '0'), 'rank'), el('div', p.hook || 'No caption hook available', 'hook'), el('div', p.creator), el('div', number(p.views), 'views'), link('Open on ' + p.platform, p.url));
+      list.append(row);
+    });
+    if (!items.length) list.append(el('div', 'No ranked posts for this platform.', 'empty'));
+    document.querySelector('.pager').hidden = true;
+  }
   function render() {
+    if (tab === 'top') { renderTop(); return; }
+    document.querySelector('.pager').hidden = false;
     const posts = tab === 'posts';
     const query = $('search').value.trim().toLowerCase();
     const platform = $('platform').value;
@@ -208,10 +257,7 @@ function showLibrary(library) {
     } else items.sort((a, b) => collator.compare(a.name, b.name));
     const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
     page = Math.min(page, totalPages - 1);
-    for (const b of document.querySelectorAll('[data-tab]')) {
-      if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page');
-      else b.removeAttribute('aria-current');
-    }
+    markTab();
     $('clear').hidden = !(query || creator || platform || $('has-hook').checked || $('sort').selectedIndex > 0);
     $('search').placeholder = posts ? 'Caption, creator or link' : 'Creator or handle';
     $('title').textContent = posts ? 'Posts & hooks' : 'Creator directory';
@@ -220,6 +266,7 @@ function showLibrary(library) {
     $('result').textContent = number(items.length) + (posts ? (items.length === 1 ? ' linked post' : ' linked posts') : (items.length === 1 ? ' creator' : ' creators'));
     const list = $('list');
     list.replaceChildren();
+    list.classList.remove('ranked');
     list.classList.toggle('posts', posts);
     const head = el('div', undefined, 'head');
     (posts ? ['Caption hook', 'Creator', 'Original post'] : ['Creator', 'Profiles', 'Library']).forEach(t => head.append(el('span', t)));
