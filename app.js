@@ -105,7 +105,11 @@ function showLibrary(library) {
     topLists[key] = (topData && Array.isArray(topData[key]) ? topData[key] : []).map(p => {
       const url = p && publicLink(p.url, p.platform);
       if (!url || !Number.isFinite(p.views) || p.views < 0) return null;
-      return {platform: p.platform, url, creator: String(p.creator || '').slice(0, 160), hook: typeof p.hook === 'string' ? p.hook.trim().slice(0, 300) : '', views: p.views};
+      const text = v => typeof v === 'string' ? v.trim().slice(0, 300) : '';
+      return {
+        platform: p.platform, url, creator: String(p.creator || '').slice(0, 160), hook: text(p.hook), caption: text(p.caption),
+        profile: publicLink(p.profile, p.platform, true), cover: /^covers\/[0-9a-f]{10}\.jpg$/.test(p.cover || '') ? p.cover : '', views: p.views,
+      };
     }).filter(Boolean).slice(0, 20);
   }
   const hasTop = topLists.all.length > 0;
@@ -225,11 +229,30 @@ function showLibrary(library) {
     list.classList.remove('posts');
     list.classList.add('ranked');
     const head = el('div', undefined, 'head');
-    ['#', 'Caption hook', 'Creator', 'Views', 'Original post'].forEach(t => head.append(el('span', t)));
+    ['Rank / cover', 'Creator', 'Account link', 'Views'].forEach(t => head.append(el('span', t)));
     list.append(head);
     items.forEach((p, i) => {
       const row = el('div', undefined, 'row');
-      row.append(el('span', String(i + 1).padStart(2, '0'), 'rank'), el('div', p.hook || 'No caption hook available', 'hook'), el('div', p.creator), el('div', number(p.views), 'views'), link('Open on ' + p.platform, p.url));
+      const lead = el('div', undefined, 'lead');
+      const cover = link('', p.url);
+      cover.className = 'cover';
+      cover.setAttribute('aria-label', 'Open this ' + p.platform + ' post by ' + p.creator);
+      if (p.cover) {
+        const img = el('img');
+        img.src = p.cover;
+        img.alt = '';
+        img.width = 140;
+        img.height = 188;
+        img.addEventListener('error', () => { img.remove(); cover.textContent = 'View post ↗'; });
+        cover.append(img);
+      } else cover.textContent = 'View post ↗';
+      lead.append(el('span', String(i + 1).padStart(2, '0'), 'rank'), cover);
+      const info = el('div', undefined, 'info');
+      info.append(el('div', p.creator, 'name'), el('div', p.caption || p.hook || 'No caption available', 'caption'));
+      const links = el('div', undefined, 'account');
+      links.append(p.profile ? link(p.platform + ' ↗', p.profile) : el('span', p.platform), link('Open post ↗', p.url));
+      links.lastChild.className = 'sub';
+      row.append(lead, info, links, el('div', number(p.views), 'views'));
       list.append(row);
     });
     if (!items.length) list.append(el('div', 'No ranked posts for this platform.', 'empty'));
